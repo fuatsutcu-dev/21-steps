@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>21 Basamak</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&display=swap">
 <style>
@@ -101,6 +101,19 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;letter-spacing:.01e
 .bd[aria-pressed="true"] rect{fill:var(--sheet)}
 .bd:hover{transform:rotate(-1.5deg)}
 .bd:focus-visible{outline:3px dashed var(--accent);outline-offset:2px}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+.pauseov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--paper) 72%,transparent);backdrop-filter:blur(2px);padding:16px}
+.pauseov[hidden]{display:none}
+.pauseov .paper{text-align:center;max-width:320px}
+.pauseov h2{margin:0 0 6px;font-size:34px}
+.pauseov p{margin:0 0 14px;color:var(--ink-soft)}
+body.paused *{animation-play-state:paused!important}
+.snd{display:inline-flex;align-items:center;gap:6px}
+.snd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.snd .sp{fill:currentColor}
+.snd[aria-pressed="false"] .waves{display:none}
+.snd[aria-pressed="true"] .mute{display:none}
+.snd[aria-pressed="false"]{color:var(--ink-soft)}
 .sethead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .lang{display:flex;gap:6px}
 .lang .btn{min-width:48px}
@@ -122,6 +135,14 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;letter-spacing:.01e
 .actionbar{position:sticky;bottom:0;z-index:5;display:flex;gap:14px;align-items:center;padding:10px 16px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 .wheelbox{display:flex;flex-direction:column;gap:8px;width:100%;max-width:300px;margin:0 auto}
 #wheel svg{display:block;width:100%;height:auto;overflow:visible}
+.wwrap{position:relative}
+#wheel{transition:transform .35s ease,opacity .35s ease,filter .35s ease;transform-origin:30% 55%}
+.wres{position:absolute;right:-6px;top:-6px;min-width:44px;padding:2px 10px;text-align:center;font:700 28px var(--display);color:var(--paper);background:var(--accent);border:2px solid var(--ink);border-radius:255px 12px 225px 12px/12px 225px 12px 255px;transform:rotate(6deg);pointer-events:none;z-index:2}
+.wres.pop{animation:wpop .5s ease-out both}
+@keyframes wpop{0%{transform:scale(.3) rotate(-20deg);opacity:0}60%{transform:scale(1.25) rotate(6deg);opacity:1}100%{transform:scale(1) rotate(6deg)}}
+.actionbar.moving #wheel{opacity:.45}
+.stephi{fill:var(--accent);fill-opacity:.18;stroke:var(--accent);stroke-width:3;animation:shi 1.4s ease-out both}
+@keyframes shi{0%{opacity:0}15%{opacity:1}100%{opacity:.0}}
 .ws{stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
 .ws.c1{fill:var(--c1)}.ws.c2{fill:var(--c2)}.ws.c3{fill:var(--c3)}.ws.c4{fill:var(--c4)}.ws.c5{fill:var(--c5)}.ws.c6{fill:var(--c6)}.ws.c7{fill:var(--c7)}.ws.c8{fill:var(--c8)}
 .ws.z{fill:var(--zero)}
@@ -142,6 +163,8 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;letter-spacing:.01e
 .spin:disabled{opacity:.5;cursor:default}
 .spin:not(:disabled):hover{background:var(--hl)}
 .spin:focus-visible{outline:3px dashed var(--accent);outline-offset:3px}
+.spinico{position:absolute;left:10px;top:3px;width:24px;height:29px;pointer-events:none}
+.spinico .ico{width:100%;height:100%;display:block}
 .gauge{position:absolute;inset:0 auto 0 0;width:0;background:var(--accent);opacity:.4;pointer-events:none}
 .spinlbl{position:relative;display:block;padding-top:3px;pointer-events:none}
 .scale{position:relative;display:flex;justify-content:space-between;font-size:13px;line-height:1;padding:0 10px 5px;color:var(--ink-soft);pointer-events:none}
@@ -249,9 +272,14 @@ summary{cursor:pointer;font-family:var(--display);font-weight:700;font-size:28px
 @keyframes fxup{0%{opacity:0;transform:translateY(10px)}35%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
 @media (prefers-reduced-motion:reduce){.si-hg,.si-cyc,.si-chev,.si-slide path,.fxg *,.fxrow{animation:none!important}}
 @media (prefers-reduced-motion:reduce){
+  #wheel{transition:none}.stephi,.wres.pop{animation:none}
   .tok{transition:none}.rolling .dieg{animation:none}.btn:hover{transform:none}
 }
 @media (max-width:899px){
+  .actionbar.spinning #wheel{transform:scale(1.32) translateY(-6px);filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+  .actionbar.spinning .msg,.actionbar.spinning .hint{opacity:.35}
+  .actionbar{position:sticky}
+  .msg{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .act-main{display:grid;grid-template-columns:minmax(0,160px) minmax(0,1fr);gap:0 12px;align-content:start}
   .wheelbox{grid-row:1 / span 3;grid-column:1;margin:0;align-self:start;gap:6px}
   .spin{font-size:19px;min-height:50px}
@@ -261,6 +289,16 @@ summary{cursor:pointer;font-family:var(--display);font-weight:700;font-size:28px
   .hint{margin:0 0 4px;font-size:14px}
   .btn{font-size:17px;min-height:40px;padding:4px 12px}
 }
+@media (max-width:899px) and (orientation:landscape) and (max-height:560px){
+  #game{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"board action" "board side";gap:10px 20px;align-items:start}
+  .board{grid-area:board;margin:0;width:calc((100vh - 24px) * 540 / 730);max-width:60vw}
+  .actionbar{grid-area:action;position:sticky;top:6px;bottom:auto}
+  .act-main{grid-template-columns:minmax(0,150px) minmax(0,1fr)!important}
+  .header,.top{margin-bottom:0}
+  .top p,.squig{display:none}
+  .top h1{font-size:24px;margin:0}
+  .side{grid-area:side}
+}
 @media (min-width:900px){
   #game{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);grid-template-areas:"board action" "board side";gap:20px 36px;align-items:start}
   .board{grid-area:board;margin:0}
@@ -268,10 +306,10 @@ summary{cursor:pointer;font-family:var(--display);font-weight:700;font-size:28px
   .side{grid-area:side}
 }
 [hidden]{display:none!important}
-html,body{min-height:100%}
 </style>
 </head>
 <body>
+
 
 <header class="top">
   <div>
@@ -279,7 +317,7 @@ html,body{min-height:100%}
     <svg class="squig" viewBox="0 0 150 10" aria-hidden="true"><path d="M2 6 Q14 0 26 6 T50 6 T74 6 T98 6 T122 6 T148 5"/></svg>
     <p data-i18n="sub">Çarkı çevir, basamak basamak zirveye tırman.</p>
   </div>
-  <button class="btn small" id="btnNew" data-i18n="newGame" hidden>Yeni oyun</button>
+  <div class="hbtns"><button class="btn small snd" id="btnSound" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sp" d="M3 9v6h4l5 4V5L7 9H3z"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="M16 9l6 6M22 9l-6 6"/></svg><span id="soundLbl"></span></button><button class="btn small" id="btnPause" data-i18n="pause" hidden>Duraklat</button><button class="btn small" id="btnNew" data-i18n="newGame" hidden>Yeni oyun</button></div>
 </header>
 
 <main id="app">
@@ -301,8 +339,8 @@ html,body{min-height:100%}
     <div class="actionbar paper">
       <div class="act-main">
         <div class="wheelbox">
-          <div id="wheel" role="img" data-i18n-aria="wheelLabel" aria-label="Çarkıfelek"></div>
-          <button class="spin" id="spin" type="button" disabled><span class="gauge" id="gauge"></span><span class="spinlbl" id="spinlbl">ÇEVİR</span><span class="scale"><i data-i18n="slow">yavaş</i><i data-i18n="fast">hızlı</i></span></button>
+          <div class="wwrap"><div id="wheel" role="img" data-i18n-aria="wheelLabel" aria-label="Çarkıfelek"></div><span class="wres" id="wres" hidden aria-live="polite"></span></div>
+          <button class="spin" id="spin" type="button" disabled><span class="gauge" id="gauge"></span><span class="spinico" id="spinIco" aria-hidden="true"></span><span class="spinlbl" id="spinlbl">ÇEVİR</span><span class="scale"><i data-i18n="slow">yavaş</i><i data-i18n="fast">hızlı</i></span></button>
         </div>
         <p class="hint" id="lastHint"></p>
         <p class="msg" id="msg" aria-live="polite"></p>
@@ -328,16 +366,70 @@ html,body{min-height:100%}
   </div>
 </main>
 
+<div class="pauseov" id="pauseOv" hidden role="dialog" aria-modal="true"><div class="paper"><h2 data-i18n="paused">Duraklatıldı</h2><p data-i18n="pausedHint">Oyun beklemede.</p><button class="btn pri" id="btnResume" data-i18n="resume">Devam</button></div></div>
+
 <script>
 (() => {
 'use strict';
-const I18N = { tr: {"title": "21 Basamak", "sub": "Çarkı çevir, basamak basamak zirveye tırman.", "newGame": "Yeni oyun", "players": "Oyuncular", "setupHint": "Piyonunu seç ve başla. Botlar piyonlarını rastgele seçer.", "board": "Tahta", "boardAria": "Tahta şekli", "howMany": "Kaç kişi?", "nPlayers": "{n} kişi", "start": "Başla", "boardLabel": "21 basamaklı tahta", "wheelLabel": "Çarkıfelek", "spin": "ÇEVİR", "slow": "yavaş", "fast": "hızlı", "holdSlow": "yavaş…", "holdMid": "orta…", "holdFast": "HIZLI!", "notes": "Defter notları", "rules": "Kurallar", "rule1": "Başlama alanı 0, ilk basamak 1'dir; herkes 0'dan başlar. Herkes aynı çarkı kullanır. Çark 14 dilimli: 0, −1, 2, 4 ve yer değiştirme (⇄) dilimleri her çarkta var, kalan dokuz dilim 1, 2, 3, 4, 5, 6, 7, 8, 3, 4 havuzundan rastgele seçilir. Dizilişi rastgele. Çevir butonuna basılı tut: ne kadar uzun tutarsan çark o kadar hızlı döner. Bırakınca çark döner, yukarıdaki oka gelen sayı kadar ilerlersin. −1 bir basamak geri götürür, başlama alanında 0 gibi sayılır. ⇄ gelirse seçtiğin bir rakiple yer değiştirirsin.", "rule2": "21. basamağa ulaşan (ya da geçen) kazanır. Kalanlar 2. ve 3. sıra için devam eder.", "rule3": "Başlama alanı dışında iki oyuncu aynı basamakta duramaz. Çakışırsan karar sende: çarkı yeniden çevir (aynı sonuç çıkarsa başlama alanına dönersin) ya da rakibi bir basamak ileri it.", "rule4": "8: herkes 1 basamak geri düşer. 10: bir tur bekle. 12: çarkı bir kez daha çevir. 13: herkes 2 basamak geri düşer. 16: 9. basamağa düşersin. 19: 15. basamağa düşersin.", "rule5": "Herkesin bir tuzak hakkı var. Çark çevirmeden önce 1 ile 20 arasında boş bir basamağa kurarsın, herkes görür. Üstüne basan başlama alanına döner, kurucusu da dahil. Tuzak tek kullanımlıktır.", "rule6": "Geri gitme etkisi (8, 13, 16, 19) yüzünden gelinen basamakta yine geri gitme varsa o da yaşanır. Bekleme (10) ve tekrar çevirme (12) etkileri geri düşüşte çalışmaz, tuzaklar her zaman çalışır. Hedef doluysa bir aşağı kayarsın.", "board_piramit": "Piramit", "board_kule": "Kule", "board_merdiven": "Merdiven", "board_dalga": "Dalga", "pawn_cat": "Kedi", "pawn_dog": "Köpek", "pawn_bird": "Kuş", "pawn_elephant": "Fil", "pawn_flower": "Çiçek", "pawn_tree": "Ağaç", "pawn_sun": "Güneş", "pawn_moon": "Ay", "pawn_star": "Yıldız", "nameYou": "Sen", "nameBot": "Bot", "playerN": "Oyuncu {n}", "human": "İnsan", "botBtn": "Bot", "pawnPick": "{n}. oyuncu için piyon seç", "nameAria": "{n}. oyuncunun adı", "botRandom": "Piyonunu rastgele seçecek.", "needHuman": "En az bir insan oyuncu olmalı.", "startLbl": "0 · BAŞLA", "topLbl": "ZİRVE", "n8": "herkes 1 geri", "n10": "1 tur bekle", "n12": "tekrar çevir!", "n13": "herkes 2 geri", "n16": "9'a düşer", "n19": "15'e düşer", "trapOn": "{n}. basamağa tuzak kur", "bombTitle": "Tuzak (bomba): {name}", "sharedWheel": "Ortak çark · sıra: {name}", "again": "Aynı oyuncularla tekrar", "trapStepAria": "Tuzak basamağı", "stepN": "{n}. basamak", "placeTrap": "Tuzağı kur", "cancel": "Vazgeç", "setTrap": "Tuzak kur", "atStart": "başlangıç", "yesReroll": "Evet: çarkı yeniden çevir", "noPush": "Hayır: {name} 1 basamak ileri gitsin", "choiceHint": "Evet dersen çarkı tekrar çevirirsin, aynı sayı gelirse başlama alanına dönersin. Hayır dersen rakibin {name} 1 basamak ileri kayar, sen bu basamakta kalırsın.", "placed": "{place}. oldu", "skipping": "1 tur bekliyor", "bonusSpin": "bonus çevirme", "trapAvail": "tuzak hakkı var", "trapSetAt": "tuzağı kurulu: {n}. basamak", "trapUsed": "tuzak kullanıldı", "trapPrompt": "{name}, tuzağı kuracağın basamağa dokun ya da listeden seç. Kurulunca herkes görür.", "trapPlaced": "{name} bir tuzak kurdu: {n}. basamak.", "spinning": "{name} çarkı çeviriyor…", "yourTurn": "{name}, sıra sende. Çevir butonuna basılı tut, bırakınca çark döner.", "respin": "{name}, çarkı yeniden çevir: butona basılı tut.", "landZero": "{name}: ok boş dilimde durdu (0), yerinde kalıyor.", "landSwap": "{name}: yer değiştirme dilimi! Bir rakiple yer değiştirecek.", "landMinusStart": "{name}: −1 geldi ama başlama alanında olduğu için 0 gibi sayılıyor.", "landMinus": "{name}: −1 geldi, bir basamak geri gidiyor.", "landNum": "{name}: ok {v} üzerinde durdu!", "botPush": "{name}: {s}. basamakta {other} var; rakibi ileri itiyor.", "botReroll": "{name}: {s}. basamakta {other} var; çarkı yeniden çeviriyor.", "collisionAsk": "{name}: {s}. basamakta {other} var. Çarkı yeniden çevirmek ister misin? (Hayır dersen {other} 1 basamak ileri kayar.)", "topCap": "{name} zirvede!", "finished": "{name} zirveye ulaştı! {place}. oldu.", "pushedToo": "{name} de bir basamak ileri itildi.", "allBack": "Herkes {n} geri!", "groupBack": "{step}. basamak! Herkes {n} basamak geri düşüyor.", "trapSelf": "{name} kendi tuzağına bastı! Başlama alanına dönüyor.", "trapHit": "{name} tuzağa düştü (tuzak sahibi: {owner}). Başlama alanına dönüyor.", "waitCap": "{name}: 1 tur bekle", "waitSay": "{name} 10. basamakta: 1 tur bekleyecek.", "bonusCap": "{name}: tekrar çevir!", "bonusSay": "12. basamak! {name} çarkı bir kez daha çevirecek.", "fall16cap": "{name}: 9'a düştü", "fall19cap": "{name}: 15'e düştü", "fallSay": "{step}. basamak! {name} {t}. basamağa düşüyor.", "swapNone": "{name}: yer değiştirecek uygun rakip yok, yerinde kalıyor.", "swapAsk": "{name}, kiminle yer değiştireceksin?", "swapDo": "{name}, {q} ile yer değiştiriyor ({a} ⇄ {b}).", "pushDo": "{name}, {other} adlı oyuncuyu bir basamak ileri itti.", "respinSay": "{name} çarkı yeniden çeviriyor (aynı sonuç çıkarsa başa döner).", "sameSay": "Aynı sonuç! {name} başlama alanına döndü.", "sameCap": "Aynı sonuç!", "bonusTake": "{name} bonus çevirmesini yapıyor.", "skipTurn": "{name} bu tur bekliyor (10. basamak).", "gameOver": "Oyun bitti! Kazanan: {winner}. Sıralama: {list}"}, en: {"title": "21 Steps", "sub": "Spin the wheel and climb to the top, one step at a time.", "newGame": "New game", "players": "Players", "setupHint": "Pick your pawn and start. Bots pick theirs at random.", "board": "Board", "boardAria": "Board shape", "howMany": "How many players?", "nPlayers": "{n} players", "start": "Start", "boardLabel": "Board with 21 steps", "wheelLabel": "Wheel of fortune", "spin": "SPIN", "slow": "slow", "fast": "fast", "holdSlow": "slow…", "holdMid": "medium…", "holdFast": "FAST!", "notes": "Notebook notes", "rules": "Rules", "rule1": "The start area is 0 and the first step is 1; everyone starts at 0. Everyone uses the same wheel. It has 14 slices: 0, −1, 2, 4 and a swap (⇄) slice are always on it, and the other nine slices are picked at random from the pool 1, 2, 3, 4, 5, 6, 7, 8, 3, 4. The order is random. Hold the spin button: the longer you hold, the faster the wheel spins. Release to spin; you move forward by the number the pointer stops on. −1 moves you back one step and counts as 0 at the start. On ⇄ you swap places with an opponent of your choice.", "rule2": "The first player to reach (or pass) step 21 wins. The rest keep playing for 2nd and 3rd place.", "rule3": "Apart from the start area, two players cannot stand on the same step. If you land on an occupied step, you decide: spin again (if the same result comes up you go back to the start) or push the opponent one step ahead.", "rule4": "8: everyone drops back 1 step. 10: skip a turn. 12: spin the wheel once more. 13: everyone drops back 2 steps. 16: you drop to step 9. 19: you drop to step 15.", "rule5": "Everyone has one trap. Before spinning, you set it on any empty step from 1 to 20, and everyone can see it. Whoever steps on it goes back to the start, including the one who set it. A trap is single-use.", "rule6": "If a step-back effect (8, 13, 16, 19) lands you on a step that also has a step-back effect, that one happens too. The skip-a-turn (10) and spin-again (12) effects do not trigger when you drop back, but traps always do. If the target is occupied you slide one step down.", "board_piramit": "Pyramid", "board_kule": "Tower", "board_merdiven": "Stairs", "board_dalga": "Wave", "pawn_cat": "Cat", "pawn_dog": "Dog", "pawn_bird": "Bird", "pawn_elephant": "Elephant", "pawn_flower": "Flower", "pawn_tree": "Tree", "pawn_sun": "Sun", "pawn_moon": "Moon", "pawn_star": "Star", "nameYou": "You", "nameBot": "Bot", "playerN": "Player {n}", "human": "Human", "botBtn": "Bot", "pawnPick": "Pick a pawn for player {n}", "nameAria": "Name of player {n}", "botRandom": "Will pick a pawn at random.", "needHuman": "At least one human player is needed.", "startLbl": "0 · START", "topLbl": "TOP", "n8": "all back 1", "n10": "skip 1 turn", "n12": "spin again!", "n13": "all back 2", "n16": "drops to 9", "n19": "drops to 15", "trapOn": "Set a trap on step {n}", "bombTitle": "Trap (bomb): {name}", "sharedWheel": "Shared wheel · turn: {name}", "again": "Play again with the same players", "trapStepAria": "Trap step", "stepN": "Step {n}", "placeTrap": "Set the trap", "cancel": "Cancel", "setTrap": "Set trap", "atStart": "start", "yesReroll": "Yes: spin again", "noPush": "No: move {name} 1 step ahead", "choiceHint": "If you say Yes you spin again, and if the same result comes up you go back to the start. If you say No, {name} moves 1 step ahead and you stay on this step.", "placed": "finished {place}", "skipping": "skipping 1 turn", "bonusSpin": "bonus spin", "trapAvail": "trap available", "trapSetAt": "trap set: step {n}", "trapUsed": "trap used", "trapPrompt": "{name}, tap the step for your trap or pick it from the list. Everyone will see it once it is set.", "trapPlaced": "{name} set a trap: step {n}.", "spinning": "{name} is spinning the wheel…", "yourTurn": "{name}, it is your turn. Hold the spin button and release to spin the wheel.", "respin": "{name}, spin again: hold the button.", "landZero": "{name}: the pointer stopped on an empty slice (0), staying put.", "landSwap": "{name}: swap slice! Swapping places with an opponent.", "landMinusStart": "{name}: got −1 but is at the start, so it counts as 0.", "landMinus": "{name}: got −1, moving back one step.", "landNum": "{name}: the pointer stopped on {v}!", "botPush": "{name}: {other} is on step {s}; pushing the opponent ahead.", "botReroll": "{name}: {other} is on step {s}; spinning again.", "collisionAsk": "{name}: {other} is on step {s}. Spin the wheel again? (If you say No, {other} moves 1 step ahead.)", "topCap": "{name} is on top!", "finished": "{name} reached the top! Finished in place {place}.", "pushedToo": "{name} was pushed one step ahead too.", "allBack": "All back {n}!", "groupBack": "Step {step}! Everyone moves back {n}.", "trapSelf": "{name} stepped on their own trap! Back to the start.", "trapHit": "{name} fell into a trap (set by {owner}). Back to the start.", "waitCap": "{name}: skip 1 turn", "waitSay": "{name} is on step 10: will skip 1 turn.", "bonusCap": "{name}: spin again!", "bonusSay": "Step 12! {name} spins the wheel once more.", "fall16cap": "{name}: dropped to 9", "fall19cap": "{name}: dropped to 15", "fallSay": "Step {step}! {name} drops to step {t}.", "swapNone": "{name}: no opponent to swap with, staying put.", "swapAsk": "{name}, who do you want to swap places with?", "swapDo": "{name} swaps places with {q} ({a} ⇄ {b}).", "pushDo": "{name} pushed {other} one step ahead.", "respinSay": "{name} spins again (the same result sends them back to the start).", "sameSay": "Same result! {name} goes back to the start.", "sameCap": "Same result!", "bonusTake": "{name} takes the bonus spin.", "skipTurn": "{name} skips this turn (step 10).", "gameOver": "Game over! Winner: {winner}. Ranking: {list}"} };
+const I18N = { tr: {"title": "21 Basamak", "sub": "Çarkı çevir, basamak basamak zirveye tırman.", "newGame": "Yeni oyun", "players": "Oyuncular", "setupHint": "Piyonunu seç ve başla. Botlar piyonlarını rastgele seçer.", "board": "Tahta", "boardAria": "Tahta şekli", "howMany": "Kaç kişi?", "nPlayers": "{n} kişi", "start": "Başla", "boardLabel": "21 basamaklı tahta", "wheelLabel": "Çarkıfelek", "spin": "ÇEVİR", "slow": "yavaş", "fast": "hızlı", "holdSlow": "yavaş…", "holdMid": "orta…", "holdFast": "HIZLI!", "notes": "Defter notları", "rules": "Kurallar", "rule1": "Başlama alanı 0, ilk basamak 1'dir; herkes 0'dan başlar. Herkes aynı çarkı kullanır. Çark 14 dilimli: 0, −1, 2, 4 ve yer değiştirme (⇄) dilimleri her çarkta var, kalan dokuz dilim 1, 2, 3, 4, 5, 6, 7, 8, 3, 4 havuzundan rastgele seçilir. Dizilişi rastgele. Çevir butonuna basılı tut: ne kadar uzun tutarsan çark o kadar hızlı döner. Bırakınca çark döner, yukarıdaki oka gelen sayı kadar ilerlersin. −1 bir basamak geri götürür, başlama alanında 0 gibi sayılır. ⇄ gelirse seçtiğin bir rakiple yer değiştirirsin.", "rule2": "21. basamağa ulaşan (ya da geçen) kazanır. Kalanlar 2. ve 3. sıra için devam eder.", "rule3": "Başlama alanı dışında iki oyuncu aynı basamakta duramaz. Çakışırsan karar sende: çarkı yeniden çevir (aynı sonuç çıkarsa başlama alanına dönersin) ya da rakibi bir basamak ileri it.", "rule4": "8: herkes 1 basamak geri düşer. 10: bir tur bekle. 12: çarkı bir kez daha çevir. 13: herkes 2 basamak geri düşer. 16: 9. basamağa düşersin. 19: 15. basamağa düşersin.", "rule5": "Herkesin bir tuzak hakkı var. Çark çevirmeden önce 1 ile 20 arasında boş bir basamağa kurarsın, herkes görür. Üstüne basan başlama alanına döner, kurucusu da dahil. Tuzak tek kullanımlıktır.", "rule6": "Geri gitme etkisi (8, 13, 16, 19) yüzünden gelinen basamakta yine geri gitme varsa o da yaşanır. Bekleme (10) ve tekrar çevirme (12) etkileri geri düşüşte çalışmaz, tuzaklar her zaman çalışır. Hedef doluysa bir aşağı kayarsın.", "board_piramit": "Piramit", "board_kule": "Kule", "board_merdiven": "Merdiven", "board_dalga": "Dalga", "pawn_cat": "Kedi", "pawn_dog": "Köpek", "pawn_bird": "Kuş", "pawn_elephant": "Fil", "pawn_flower": "Çiçek", "pawn_tree": "Ağaç", "pawn_sun": "Güneş", "pawn_moon": "Ay", "pawn_star": "Yıldız", "nameYou": "Sen", "nameBot": "Bot", "playerN": "Oyuncu {n}", "human": "İnsan", "botBtn": "Bot", "pawnPick": "{n}. oyuncu için piyon seç", "nameAria": "{n}. oyuncunun adı", "botRandom": "Piyonunu rastgele seçecek.", "needHuman": "En az bir insan oyuncu olmalı.", "startLbl": "0 · BAŞLA", "topLbl": "ZİRVE", "n8": "herkes 1 geri", "n10": "1 tur bekle", "n12": "tekrar çevir!", "n13": "herkes 2 geri", "n16": "9'a düşer", "n19": "15'e düşer", "trapOn": "{n}. basamağa tuzak kur", "bombTitle": "Tuzak (bomba): {name}", "sharedWheel": "Ortak çark · sıra: {name}", "again": "Aynı oyuncularla tekrar", "trapStepAria": "Tuzak basamağı", "stepN": "{n}. basamak", "placeTrap": "Tuzağı kur", "cancel": "Vazgeç", "setTrap": "Tuzak kur", "atStart": "başlangıç", "yesReroll": "Evet: çarkı yeniden çevir", "noPush": "Hayır: {name} 1 basamak ileri gitsin", "choiceHint": "Evet dersen çarkı tekrar çevirirsin, aynı sayı gelirse başlama alanına dönersin. Hayır dersen rakibin {name} 1 basamak ileri kayar, sen bu basamakta kalırsın.", "placed": "{place}. oldu", "skipping": "1 tur bekliyor", "bonusSpin": "bonus çevirme", "trapAvail": "tuzak hakkı var", "trapSetAt": "tuzağı kurulu: {n}. basamak", "trapUsed": "tuzak kullanıldı", "trapPrompt": "{name}, tuzağı kuracağın basamağa dokun ya da listeden seç. Kurulunca herkes görür.", "trapPlaced": "{name} bir tuzak kurdu: {n}. basamak.", "spinning": "{name} çarkı çeviriyor…", "yourTurn": "{name}, sıra sende. Çevir butonuna basılı tut, bırakınca çark döner.", "respin": "{name}, çarkı yeniden çevir: butona basılı tut.", "landZero": "{name}: ok boş dilimde durdu (0), yerinde kalıyor.", "landSwap": "{name}: yer değiştirme dilimi! Bir rakiple yer değiştirecek.", "landMinusStart": "{name}: −1 geldi ama başlama alanında olduğu için 0 gibi sayılıyor.", "landMinus": "{name}: −1 geldi, bir basamak geri gidiyor.", "landNum": "{name}: ok {v} üzerinde durdu!", "botPush": "{name}: {s}. basamakta {other} var; rakibi ileri itiyor.", "botReroll": "{name}: {s}. basamakta {other} var; çarkı yeniden çeviriyor.", "collisionAsk": "{name}: {s}. basamakta {other} var. Çarkı yeniden çevirmek ister misin? (Hayır dersen {other} 1 basamak ileri kayar.)", "topCap": "{name} zirvede!", "finished": "{name} zirveye ulaştı! {place}. oldu.", "pushedToo": "{name} de bir basamak ileri itildi.", "allBack": "Herkes {n} geri!", "groupBack": "{step}. basamak! Herkes {n} basamak geri düşüyor.", "trapSelf": "{name} kendi tuzağına bastı! Başlama alanına dönüyor.", "trapHit": "{name} tuzağa düştü (tuzak sahibi: {owner}). Başlama alanına dönüyor.", "waitCap": "{name}: 1 tur bekle", "waitSay": "{name} 10. basamakta: 1 tur bekleyecek.", "bonusCap": "{name}: tekrar çevir!", "bonusSay": "12. basamak! {name} çarkı bir kez daha çevirecek.", "fall16cap": "{name}: 9'a düştü", "fall19cap": "{name}: 15'e düştü", "fallSay": "{step}. basamak! {name} {t}. basamağa düşüyor.", "swapNone": "{name}: yer değiştirecek uygun rakip yok, yerinde kalıyor.", "swapAsk": "{name}, kiminle yer değiştireceksin?", "swapDo": "{name}, {q} ile yer değiştiriyor ({a} ⇄ {b}).", "pushDo": "{name}, {other} adlı oyuncuyu bir basamak ileri itti.", "respinSay": "{name} çarkı yeniden çeviriyor (aynı sonuç çıkarsa başa döner).", "sameSay": "Aynı sonuç! {name} başlama alanına döndü.", "sameCap": "Aynı sonuç!", "bonusTake": "{name} bonus çevirmesini yapıyor.", "skipTurn": "{name} bu tur bekliyor (10. basamak).", "gameOver": "Oyun bitti! Kazanan: {winner}. Sıralama: {list}", "soundOn": "Ses: açık", "soundOff": "Ses: kapalı", "pause": "Duraklat", "resume": "Devam", "paused": "Duraklatıldı", "pausedHint": "Oyun beklemede. Hazır olunca devam et."}, en: {"title": "21 Steps", "sub": "Spin the wheel and climb to the top, one step at a time.", "newGame": "New game", "players": "Players", "setupHint": "Pick your pawn and start. Bots pick theirs at random.", "board": "Board", "boardAria": "Board shape", "howMany": "How many players?", "nPlayers": "{n} players", "start": "Start", "boardLabel": "Board with 21 steps", "wheelLabel": "Wheel of fortune", "spin": "SPIN", "slow": "slow", "fast": "fast", "holdSlow": "slow…", "holdMid": "medium…", "holdFast": "FAST!", "notes": "Notebook notes", "rules": "Rules", "rule1": "The start area is 0 and the first step is 1; everyone starts at 0. Everyone uses the same wheel. It has 14 slices: 0, −1, 2, 4 and a swap (⇄) slice are always on it, and the other nine slices are picked at random from the pool 1, 2, 3, 4, 5, 6, 7, 8, 3, 4. The order is random. Hold the spin button: the longer you hold, the faster the wheel spins. Release to spin; you move forward by the number the pointer stops on. −1 moves you back one step and counts as 0 at the start. On ⇄ you swap places with an opponent of your choice.", "rule2": "The first player to reach (or pass) step 21 wins. The rest keep playing for 2nd and 3rd place.", "rule3": "Apart from the start area, two players cannot stand on the same step. If you land on an occupied step, you decide: spin again (if the same result comes up you go back to the start) or push the opponent one step ahead.", "rule4": "8: everyone drops back 1 step. 10: skip a turn. 12: spin the wheel once more. 13: everyone drops back 2 steps. 16: you drop to step 9. 19: you drop to step 15.", "rule5": "Everyone has one trap. Before spinning, you set it on any empty step from 1 to 20, and everyone can see it. Whoever steps on it goes back to the start, including the one who set it. A trap is single-use.", "rule6": "If a step-back effect (8, 13, 16, 19) lands you on a step that also has a step-back effect, that one happens too. The skip-a-turn (10) and spin-again (12) effects do not trigger when you drop back, but traps always do. If the target is occupied you slide one step down.", "board_piramit": "Pyramid", "board_kule": "Tower", "board_merdiven": "Stairs", "board_dalga": "Wave", "pawn_cat": "Cat", "pawn_dog": "Dog", "pawn_bird": "Bird", "pawn_elephant": "Elephant", "pawn_flower": "Flower", "pawn_tree": "Tree", "pawn_sun": "Sun", "pawn_moon": "Moon", "pawn_star": "Star", "nameYou": "You", "nameBot": "Bot", "playerN": "Player {n}", "human": "Human", "botBtn": "Bot", "pawnPick": "Pick a pawn for player {n}", "nameAria": "Name of player {n}", "botRandom": "Will pick a pawn at random.", "needHuman": "At least one human player is needed.", "startLbl": "0 · START", "topLbl": "TOP", "n8": "all back 1", "n10": "skip 1 turn", "n12": "spin again!", "n13": "all back 2", "n16": "drops to 9", "n19": "drops to 15", "trapOn": "Set a trap on step {n}", "bombTitle": "Trap (bomb): {name}", "sharedWheel": "Shared wheel · turn: {name}", "again": "Play again with the same players", "trapStepAria": "Trap step", "stepN": "Step {n}", "placeTrap": "Set the trap", "cancel": "Cancel", "setTrap": "Set trap", "atStart": "start", "yesReroll": "Yes: spin again", "noPush": "No: move {name} 1 step ahead", "choiceHint": "If you say Yes you spin again, and if the same result comes up you go back to the start. If you say No, {name} moves 1 step ahead and you stay on this step.", "placed": "finished {place}", "skipping": "skipping 1 turn", "bonusSpin": "bonus spin", "trapAvail": "trap available", "trapSetAt": "trap set: step {n}", "trapUsed": "trap used", "trapPrompt": "{name}, tap the step for your trap or pick it from the list. Everyone will see it once it is set.", "trapPlaced": "{name} set a trap: step {n}.", "spinning": "{name} is spinning the wheel…", "yourTurn": "{name}, it is your turn. Hold the spin button and release to spin the wheel.", "respin": "{name}, spin again: hold the button.", "landZero": "{name}: the pointer stopped on an empty slice (0), staying put.", "landSwap": "{name}: swap slice! Swapping places with an opponent.", "landMinusStart": "{name}: got −1 but is at the start, so it counts as 0.", "landMinus": "{name}: got −1, moving back one step.", "landNum": "{name}: the pointer stopped on {v}!", "botPush": "{name}: {other} is on step {s}; pushing the opponent ahead.", "botReroll": "{name}: {other} is on step {s}; spinning again.", "collisionAsk": "{name}: {other} is on step {s}. Spin the wheel again? (If you say No, {other} moves 1 step ahead.)", "topCap": "{name} is on top!", "finished": "{name} reached the top! Finished in place {place}.", "pushedToo": "{name} was pushed one step ahead too.", "allBack": "All back {n}!", "groupBack": "Step {step}! Everyone moves back {n}.", "trapSelf": "{name} stepped on their own trap! Back to the start.", "trapHit": "{name} fell into a trap (set by {owner}). Back to the start.", "waitCap": "{name}: skip 1 turn", "waitSay": "{name} is on step 10: will skip 1 turn.", "bonusCap": "{name}: spin again!", "bonusSay": "Step 12! {name} spins the wheel once more.", "fall16cap": "{name}: dropped to 9", "fall19cap": "{name}: dropped to 15", "fallSay": "Step {step}! {name} drops to step {t}.", "swapNone": "{name}: no opponent to swap with, staying put.", "swapAsk": "{name}, who do you want to swap places with?", "swapDo": "{name} swaps places with {q} ({a} ⇄ {b}).", "pushDo": "{name} pushed {other} one step ahead.", "respinSay": "{name} spins again (the same result sends them back to the start).", "sameSay": "Same result! {name} goes back to the start.", "sameCap": "Same result!", "bonusTake": "{name} takes the bonus spin.", "skipTurn": "{name} skips this turn (step 10).", "gameOver": "Game over! Winner: {winner}. Ranking: {list}", "soundOn": "Sound: on", "soundOff": "Sound: off", "pause": "Pause", "resume": "Resume", "paused": "Paused", "pausedHint": "The game is on hold. Resume when you are ready."} };
 let LANG = 'tr';
 try { const sv = localStorage.getItem('lang21'); LANG = (sv === 'en' || sv === 'tr') ? sv : (/^tr/i.test(navigator.language || '') ? 'tr' : 'en'); } catch (e) { LANG = /^tr/i.test(navigator.language || '') ? 'tr' : 'en'; }
 const i18n = (k, v = {}) => String(I18N[LANG][k] ?? I18N.tr[k] ?? k).replace(/\{(\w+)\}/g, (_, a) => (v[a] ?? ''));
 const defNames = i => ['tr', 'en'].map(l => i === 0 ? I18N[l].nameYou : I18N[l].nameBot + (i > 1 ? ' ' + i : ''));
 const defName = i => defNames(i)[LANG === 'en' ? 1 : 0];
 const where = n => n === 0 ? i18n('atStart') : i18n('stepN', { n });
+const $ = s => document.querySelector(s);
+
+/* ---------- ses (WebAudio ile üretilir, dosya yok) ---------- */
+let SOUND = true, AC = null;
+try { SOUND = localStorage.getItem('sound21') !== 'off'; } catch (e) {}
+function ac() {
+  if (!SOUND) return null;
+  try {
+    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    return AC;
+  } catch (e) { return null; }
+}
+function tone(type, f0, f1, t0, dur, vol) {
+  const a = ac(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+  o.type = type; o.frequency.setValueAtTime(f0, t);
+  if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + .03);
+}
+function kazoo(f, t0, dur, vol) {
+  const a = ac(); if (!a) return;
+  const t = a.currentTime + t0, o = a.createOscillator(), bp = a.createBiquadFilter(), g = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
+  o.type = 'sawtooth'; o.frequency.value = f; bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 1.6;
+  lfo.frequency.value = 6.5; lg.gain.value = f * .025; lfo.connect(lg); lg.connect(o.frequency);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .02); g.gain.setValueAtTime(vol, t + dur * .75); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(bp); bp.connect(g); g.connect(a.destination); o.start(t); lfo.start(t); o.stop(t + dur + .03); lfo.stop(t + dur + .03);
+}
+function noise(t0, dur, vol, f0, f1) {
+  const a = ac(); if (!a) return;
+  const n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const src = a.createBufferSource(), lp = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + t0;
+  src.buffer = buf; lp.type = 'lowpass'; lp.frequency.setValueAtTime(f0, t); lp.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(lp); lp.connect(g); g.connect(a.destination); src.start(t);
+}
+const SFX = {
+  start() { [392, 523, 659, 784, 1047].forEach((f, i) => kazoo(f, i * .1, i === 4 ? .35 : .11, .16)); },
+  climb(n) { const c = Math.min(Math.max(n, 1), 8); for (let k = 0; k < c; k++) { const f = 240 + k * 38; tone('sine', f, f * 2.1, k * .085, .16, .2); tone('triangle', f * 2, f * 3.2, k * .085 + .03, .1, .06); } },
+  back() { const a = ac(); if (!a) return; tone('sine', 1100, 140, 0, .6, .2); tone('triangle', 1100, 140, .01, .6, .1); tone('sine', 520, 520, .62, .08, .12); tone('sine', 390, 390, .72, .1, .12); },
+  boom() { noise(0, .8, .55, 2600, 60); tone('sawtooth', 150, 28, 0, .7, .4); tone('square', 70, 22, 0, .6, .22); tone('sine', 900, 120, .02, .25, .12); },
+  wait() { tone('square', 950, 760, 0, .05, .1); tone('square', 760, 600, .28, .05, .1); tone('square', 950, 760, .56, .05, .1); tone('sawtooth', 330, 90, .85, .7, .12); tone('sine', 6, 6, .85, .01, .0001); },
+  swap() { tone('sine', 300, 1300, 0, .14, .2); tone('sine', 1300, 300, .15, .14, .2); tone('triangle', 800, 800, .31, .05, .12); tone('triangle', 1200, 1200, .37, .08, .12); },
+  bonus() { [660, 880, 1320].forEach((f, i) => tone('triangle', f, f, i * .08, .22, .16)); },
+  win() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => kazoo(f, i * .16, i === 6 ? .7 : .14, .17)); for (let k = 0; k < 10; k++) tone('sine', 1500 + Math.random() * 2500, null, .5 + k * .18, .12, .06); noise(.2, .5, .12, 6000, 800); }
+};
+function updateSoundBtn() {
+  const b = $('#btnSound'); if (!b) return;
+  b.setAttribute('aria-pressed', String(SOUND)); $('#soundLbl').textContent = i18n(SOUND ? 'soundOn' : 'soundOff');
+}
 const TOP = 21;
 const PAWNS = [
   { k: 'cat', c: '--p6', parts: () => catParts() }, { k: 'dog', c: '--p7', parts: () => dogParts() }, { k: 'bird', c: '--p2', parts: () => birdParts() },
@@ -345,7 +437,6 @@ const PAWNS = [
   { k: 'sun', c: '--p4', parts: () => sunParts() }, { k: 'moon', c: '--p5', parts: () => moonParts() }, { k: 'star', c: '--p1', parts: () => starParts() }];
 const COLORS = PAWNS.map(p => p.c);
 const ABORT = Symbol('abort');
-const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function rng(seed) {
   let a = seed >>> 0;
@@ -480,7 +571,7 @@ function buildBoard() {
       <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.7" result="ga"/>
       <feComposite in="d" in2="ga" operator="in"/>
     </filter></defs>`;
-  return defs + `<g filter="url(#graphite)">${s}</g><g>${lb}</g><g id="traps"></g><g id="hits"></g><g id="toks"></g><g id="fx"></g>`;
+  return defs + `<g filter="url(#graphite)">${s}</g><g>${lb}</g><g id="traps"></g><g id="hits"></g><g id="hi"></g><g id="toks"></g><g id="fx"></g>`;
 }
 const HG = '<path d="M-7 -10 H7 M-7 10 H7 M-6 -10 C-6 -2 -1 -1 0 0 C-1 1 -6 2 -6 10 M6 -10 C6 -2 1 -1 0 0 C1 1 6 2 6 10"/><path class="fl" d="M-3.5 9 H3.5 L0 3.5 Z"/>';
 const CYC = '<path d="M-9 0 A9 9 0 1 1 0 9"/><path class="fl" d="M-1 9 L4 5.5 L4 12.5 Z"/>';
@@ -540,12 +631,12 @@ let setup = {
   board: 'piramit',
   slots: [{ name: defName(0), bot: false, pawn: 0 }, { name: defName(1), bot: true, pawn: null }, { name: defName(2), bot: true, pawn: null }, { name: defName(3), bot: true, pawn: null }]
 };
-let G = null, run = 0, pending = null, toks = [], hold = null;
+let G = null, run = 0, pending = null, toks = [], hold = null, paused = false;
 
 function sleep(ms) {
   const r = run;
   const k = G && G.players.some(p => !p.bot && !p.done) ? 1 : .35;
-  return new Promise(res => setTimeout(res, ms * k)).then(() => { if (r !== run) throw ABORT; });
+  return new Promise(res => { let left = ms * k; const iv = setInterval(() => { if (paused) return; left -= 40; if (left <= 0) { clearInterval(iv); res(); } }, 40); }).then(() => { if (r !== run) throw ABORT; });
 }
 function waitAction() {
   return new Promise(res => { pending = res; }).then(v => { if (v && v.t === 'abort') throw ABORT; return v; });
@@ -584,6 +675,17 @@ function renderBar() {
   $('#msg').textContent = G.msg || '';
   const bp = G.active || G.players[G.cur];
   renderWheel(G.wheel);
+  const si = $('#spinIco'); if (si.dataset.k !== String(bp.pawn)) { si.innerHTML = glyph(bp.pawn); si.dataset.k = bp.pawn; }
+  const bar = $('.actionbar');
+  bar.classList.toggle('spinning', ui.mode === 'spinning');
+  bar.classList.toggle('moving', ui.mode === 'reveal' && G.wheel.just >= 0);
+  const wr = $('#wres'), jv = G.wheel.just >= 0 ? G.wheel.boxes[G.wheel.just] : null;
+  if (jv === null) { wr.hidden = true; wr.dataset.v = ''; }
+  else {
+    const t = jv === 'S' ? '⇄' : jv === 0 ? '0' : jv < 0 ? '−1' : '+' + jv;
+    wr.hidden = false; wr.textContent = t;
+    if (wr.dataset.v !== t + G.wheel.just + '|' + G.cur) { wr.dataset.v = t + G.wheel.just + '|' + G.cur; wr.classList.remove('pop'); void wr.offsetWidth; wr.classList.add('pop'); }
+  }
   const liveSpin = !G.over && !bp.bot && (ui.mode === 'roll' || ui.mode === 'pick');
   const sp = $('#spin'); sp.disabled = !liveSpin;
   if (!liveSpin && hold) { cancelAnimationFrame(hold.raf); hold = null; setGauge(0); }
@@ -621,6 +723,12 @@ function renderSide() {
   $('#pls').innerHTML = G.players.map((p, i) => `<li class="pl${G.active === p && !G.over ? ' cur' : ''}${p.done ? ' done' : ''}">${glyph(p.pawn)}<div><b>${esc(p.name)}</b>${p.bot ? '<span class="tag">bot</span>' : ''}<small>${esc(statusOf(p))}</small></div><span class="stepno">${p.done ? p.place + '.' : where(p.pos)}</span></li>`).join('');
   $('#log').innerHTML = G.log.slice(0, 8).map(t => `<li>${esc(t)}</li>`).join('');
 }
+function hiStep(n) {
+  const g = $('#hi'); if (!g) return;
+  if (!(n >= 1 && n <= TOP)) { g.innerHTML = ''; return; }
+  const w = TW(n);
+  g.innerHTML = `<rect class="stephi" x="${(TC(n) - w / 2 - 3).toFixed(1)}" y="${TY(n) - 3}" width="${w + 6}" height="36" rx="4"/>`;
+}
 function renderAll() { if (!G) return; renderBoard(); renderBar(); renderSide(); }
 
 /* ---------- oyun akışı ---------- */
@@ -654,7 +762,24 @@ async function botTrap(p) {
   if (best !== null) { placeTrap(p, best); await sleep(800); }
 }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function newBoxes() { return shuffle([0, 4, 2, -1, 'S', ...shuffle([1, 2, 3, 4, 5, 6, 7, 8, 3, 4]).slice(0, 9)]); }
+function boxesOk(a) {
+  const n = a.length;
+  for (let i = 0; i < n; i++) {
+    const x = a[i], y = a[(i + 1) % n];
+    if (x === y) return false;
+    if ((x === 7 && y === 8) || (x === 8 && y === 7)) return false;
+    if ((x === 0 && y === -1) || (x === -1 && y === 0)) return false;
+  }
+  return true;
+}
+function newBoxes() {
+  let a;
+  for (let t = 0; t < 2000; t++) {
+    a = shuffle([0, 4, 2, -1, 'S', ...shuffle([1, 2, 3, 4, 5, 6, 7, 8, 3, 4]).slice(0, 9)]);
+    if (boxesOk(a)) return a;
+  }
+  return a;
+}
 function wheelSVG(p) {
   const cx = 100, cy = 100, R = 92, r = rng(7);
   const pt = (a, rad) => { const t = a * Math.PI / 180; return [cx + rad * Math.sin(t), cy - rad * Math.cos(t)]; };
@@ -685,10 +810,12 @@ function spinWheel(p, power) {
   const r = run, v0 = 420 + power * 1100, tau = 1.05 + Math.random() * .3, T = tau * Math.log(v0 / 14);
   const start = p.angle, scale = window.__spin || 1;
   return new Promise((res, rej) => {
-    const t0 = performance.now();
+    let el = 0, last = null;
     const frame = now => {
       if (r !== run) return rej(ABORT);
-      const t = Math.min((now - t0) / 1000 * scale, T);
+      if (paused) { last = null; requestAnimationFrame(frame); return; }
+      if (last != null) el += now - last; last = now;
+      const t = Math.min(el / 1000 * scale, T);
       p.angle = start + v0 * tau * (1 - Math.exp(-t / tau));
       const g = $('#wheelG'); if (g) g.setAttribute('transform', `rotate(${p.angle.toFixed(2)} 100 100)`);
       if (t < T) requestAnimationFrame(frame);
@@ -708,7 +835,17 @@ async function pickBox(p, allowTrap) {
     const prompt = () => { G.ui = { mode: allowTrap ? 'roll' : 'pick' }; G.msg = allowTrap ? i18n('yourTurn', { name: p.name }) : i18n('respin', { name: p.name }); renderAll(); };
     prompt();
     while (true) {
-      const a = await waitAction();
+      const myRun = run;
+      let left = 7000;
+      const tm = setInterval(() => {
+        if (myRun !== run) { clearInterval(tm); return; }
+        if (paused) return;
+        if (hold) { left = Math.max(left, 1500); return; }
+        left -= 100;
+        if (left <= 0) { clearInterval(tm); act({ t: 'spin', power: .25 + Math.random() * .75, auto: true }); }
+      }, 100);
+      let a;
+      try { a = await waitAction(); } finally { clearInterval(tm); }
       if (a.t === 'spin') { power = a.power; break; }
       if (a.t === 'trap' && allowTrap) { await humanTrap(p); prompt(); }
     }
@@ -753,11 +890,12 @@ async function askCollision(p, other, s) {
 }
 function finish(p) {
   p.done = true; p.place = ++G.placed; p.pos = TOP;
+  SFX.win();
   fx('fireworks', TOP, { cap: i18n('topCap', { name: p.name }), ms: 3500 });
   say(i18n('finished', { name: p.name, place: p.place }));
 }
 async function pushAhead(q) {
-  q.pos += 1; fx('push', q.pos, { cap: '+1' }); renderAll(); await sleep(900);
+  q.pos += 1; SFX.climb(1); fx('push', q.pos, { cap: '+1' }); renderAll(); await sleep(900);
   if (q.pos >= TOP) { finish(q); await sleep(2800); return; }
   const r = occupant(q.pos, q);
   if (r) { say(i18n('pushedToo', { name: r.name })); await pushAhead(r); }
@@ -767,7 +905,7 @@ async function groupBack(step, n) {
   fx('back', step, { n, cap: i18n('allBack', { n }) });
   say(i18n('groupBack', { step, n })); await sleep(1500);
   const list = G.players.filter(q => !q.done && q.pos > 0).sort((a, b) => a.pos - b.pos);
-  list.forEach(q => { q.pos = Math.max(0, q.pos - n); });
+  SFX.back(); list.forEach(q => { q.pos = Math.max(0, q.pos - n); });
   const at = new Map(list.map(q => [q, q.pos]));
   renderAll(); await sleep(900);
   for (const q of list) if (!q.done && q.pos === at.get(q)) await applyTile(q, 'forced');
@@ -777,26 +915,26 @@ async function applyTile(p, mode) {
   const s = p.pos;
   if (s > 0 && G.trap[s] !== undefined) {
     const owner = G.players[G.trap[s]];
-    delete G.trap[s]; owner.trap = 'spent'; fx('bomb', s);
+    delete G.trap[s]; owner.trap = 'spent'; fx('bomb', s); SFX.boom();
     say(owner === p ? i18n('trapSelf', { name: p.name }) : i18n('trapHit', { name: p.name, owner: owner.name }));
     await sleep(1300);
-    fx('slide', s, { to: 0 }); p.pos = 0; renderAll(); await sleep(1100);
+    SFX.back(); fx('slide', s, { to: 0 }); p.pos = 0; renderAll(); await sleep(1100);
     return;
   }
   if (mode === 'forced' && ![8, 13, 16, 19].includes(s)) return;
-  if (s === 10) { p.skip = 1; fx('wait', 10, { cap: i18n('waitCap', { name: p.name }) }); say(i18n('waitSay', { name: p.name })); await sleep(1600); }
-  else if (s === 12) { p.bonus = true; fx('bonus', 12, { cap: i18n('bonusCap', { name: p.name }) }); say(i18n('bonusSay', { name: p.name })); await sleep(1600); }
+  if (s === 10) { p.skip = 1; SFX.wait(); fx('wait', 10, { cap: i18n('waitCap', { name: p.name }) }); say(i18n('waitSay', { name: p.name })); await sleep(1600); }
+  else if (s === 12) { p.bonus = true; SFX.bonus(); fx('bonus', 12, { cap: i18n('bonusCap', { name: p.name }) }); say(i18n('bonusSay', { name: p.name })); await sleep(1600); }
   else if (s === 8) await groupBack(8, 1);
   else if (s === 13) await groupBack(13, 2);
   else if (s === 16) {
     let t = 9; while (t > 0 && occupant(t, p)) t--;
     fx('slide', 16, { to: t, cap: i18n('fall16cap', { name: p.name }) }); say(i18n('fallSay', { step: 16, name: p.name, t })); await sleep(900);
-    p.pos = t; renderAll(); await sleep(1100);
+    SFX.back(); p.pos = t; renderAll(); await sleep(1100);
     await applyTile(p, 'forced');
   } else if (s === 19) {
     let t = 15; while (t > 0 && occupant(t, p)) t--;
     fx('slide', 19, { to: t, cap: i18n('fall19cap', { name: p.name }) }); say(i18n('fallSay', { step: 19, name: p.name, t })); await sleep(900);
-    p.pos = t; renderAll(); await sleep(1100);
+    SFX.back(); p.pos = t; renderAll(); await sleep(1100);
     await applyTile(p, 'forced');
   }
 }
@@ -812,7 +950,7 @@ async function doSwap(p) {
     G.ui = { mode: 'idle' };
   }
   const a = p.pos, b = q.pos;
-  fx('swap', a, { to: b, cap: `${p.name} ⇄ ${q.name}` });
+  SFX.swap(); fx('swap', a, { to: b, cap: `${p.name} ⇄ ${q.name}` });
   say(i18n('swapDo', { name: p.name, q: q.name, a: where(a), b: where(b) }));
   await sleep(1000);
   p.pos = b; q.pos = a; renderAll(); await sleep(1200);
@@ -824,8 +962,9 @@ async function move(p, roll, quiet) {
   if (roll === 'S') { await doSwap(p); return; }
   if (roll === 0) { await sleep(400); return; }
   const to = Math.max(0, from + roll);
-  if (to >= TOP) { p.pos = TOP; renderAll(); await sleep(650); finish(p); await sleep(2800); return; }
-  p.pos = to; renderAll(); await sleep(700);
+  if (to >= TOP) { SFX.climb(TOP - from); p.pos = TOP; renderAll(); await sleep(650); finish(p); await sleep(2800); return; }
+  if (to > from) SFX.climb(to - from); else if (to < from) SFX.back();
+  p.pos = to; renderAll(); hiStep(to); await sleep(700);
   if (to === from) return;
   if (to > 0) {
     const other = occupant(to, p);
@@ -841,7 +980,7 @@ async function move(p, roll, quiet) {
       say(i18n('respinSay', { name: p.name }));
       p.pos = from; renderAll(); await sleep(600);
       const r2 = await pickBox(p, false);
-      if (r2 === roll) { say(i18n('sameSay', { name: p.name })); fx('slide', from, { to: 0, cap: i18n('sameCap') }); p.pos = 0; renderAll(); await sleep(1300); return; }
+      if (r2 === roll) { say(i18n('sameSay', { name: p.name })); SFX.back(); fx('slide', from, { to: 0, cap: i18n('sameCap') }); p.pos = 0; renderAll(); await sleep(1300); return; }
       await move(p, r2, true);
       return;
     }
@@ -861,7 +1000,7 @@ async function playTurn(p) {
 function endGame() {
   const rest = remaining();
   if (rest.length === 1) { rest[0].done = true; rest[0].place = ++G.placed; }
-  G.over = true; G.active = null; G.ui = { mode: 'over' };
+  G.over = true; $('#btnPause').hidden = true; G.active = null; G.ui = { mode: 'over' };
   const order = [...G.players].sort((a, b) => a.place - b.place);
   G.msg = i18n('gameOver', { winner: order[0].name, list: order.map(p => `${p.place}. ${p.name}`).join(', ') });
   G.log.unshift(G.msg);
@@ -901,13 +1040,28 @@ function renderSetup() {
   $('#setupErr').textContent = ok ? '' : i18n('needHuman');
   $('#btnStart').disabled = !ok;
 }
+function setPaused(v) {
+  v = !!v && !!G && !G.over;
+  if (v === paused) return;
+  paused = v;
+  document.body.classList.toggle('paused', v);
+  $('#pauseOv').hidden = !v;
+  if (v && hold) { cancelAnimationFrame(hold.raf); hold = null; setGauge(0); }
+  try { if (AC) v ? AC.suspend() : AC.resume(); } catch (x) {}
+  if (v) { try { $('#btnResume').focus(); } catch (x) {} }
+}
+$('#btnPause').addEventListener('click', () => setPaused(true));
+$('#btnResume').addEventListener('click', () => setPaused(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && G && !G.over && !$('#game').hidden) setPaused(!paused); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); });
 function toSetup() {
   run++; if (pending) { const f = pending; pending = null; f({ t: 'abort' }); }
-  G = null; $('#game').hidden = true; $('#btnNew').hidden = true; $('#setup').hidden = false; renderSetup();
+  G = null; $('#game').hidden = true; $('#btnNew').hidden = true; $('#btnPause').hidden = true; setPaused(false); $('#setup').hidden = false; renderSetup();
 }
 function startGame() {
   run++; if (pending) { const f = pending; pending = null; f({ t: 'abort' }); }
   BOARD = setup.board;
+  SFX.start();
   const slots = setup.slots.slice(0, setup.n);
   const taken = new Set(slots.filter(s => !s.bot).map(s => s.pawn));
   const pool = shuffle(PAWNS.map((_, k) => k).filter(k => !taken.has(k)));
@@ -916,7 +1070,7 @@ function startGame() {
     wheel: { boxes: newBoxes(), angle: Math.random() * 360, just: -1 },
     cur: 0, trap: {}, placed: 0, log: [], msg: '', ui: { mode: 'idle' }, active: null, over: false, flash: null, rolling: false
   };
-  $('#setup').hidden = true; $('#game').hidden = false; $('#btnNew').hidden = false;
+  $('#setup').hidden = true; $('#game').hidden = false; $('#btnNew').hidden = false; $('#btnPause').hidden = false; setPaused(false);
   $('#board').innerHTML = buildBoard();
   $('#toks').innerHTML = G.players.map(p => tokMarkup(p.pawn)).join('');
   toks = [...document.querySelectorAll('#toks .tok')];
@@ -963,7 +1117,7 @@ function setGauge(p) {
 }
 function startHold() {
   const sp = $('#spin');
-  if (sp.disabled || hold) return;
+  if (sp.disabled || hold || paused) return;
   hold = { t0: performance.now(), p: 0, raf: 0 };
   const tick = () => { if (!hold) return; hold.p = Math.min(1, (performance.now() - hold.t0) / 1800); setGauge(hold.p); hold.raf = requestAnimationFrame(tick); };
   tick();
@@ -993,7 +1147,14 @@ function applyLang() {
   document.querySelectorAll('[data-i18n-aria]').forEach(e => e.setAttribute('aria-label', i18n(e.dataset.i18nAria)));
   document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
   if (!hold) $('#spinlbl').textContent = i18n('spin');
+  updateSoundBtn();
 }
+$('#btnSound').addEventListener('click', () => {
+  SOUND = !SOUND;
+  try { localStorage.setItem('sound21', SOUND ? 'on' : 'off'); } catch (e) {}
+  updateSoundBtn();
+  if (SOUND) SFX.bonus();
+});
 $('.lang').addEventListener('click', e => {
   const b = e.target.closest('[data-lang]'); if (!b || b.dataset.lang === LANG) return;
   const old = LANG; LANG = b.dataset.lang;
